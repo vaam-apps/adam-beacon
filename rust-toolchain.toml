@@ -1,0 +1,6 @@
+# The MSRV of the dependency graph is 1.98 (Cargo.toml `rust-version`). Pinned to a patch release so a local build, CI and the
+# Docker builder agree; bump it deliberately, not by floating on `stable`.
+[toolchain]
+channel = "1.98.1"
+components = ["clippy", "rustfmt"]
+profile = "minimal"

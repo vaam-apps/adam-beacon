@@ -1,0 +1,32 @@
+# adam-beacon for a LOCAL stack only (ADR-0073, ADR-0053): tests/config.rs loads it. Its Redis is a three-primary cluster under
+# its own key prefix, so the relay and the edge may share one Redis; nothing here is a secret.
+listen: { devicePort: 8500, probesPort: 8502 }
+redis:
+  mode: cluster
+  url: { file: /etc/another-relay/redis/url }
+  keyPrefix: "local-relay:"
+  timeoutMs: 500
+# No `internal`: nothing in the local stack notifies devices. A service's notification is covered by tests/internal.rs.
+limits:
+  maxPayloadBytes: 16384
+  # short, so a person trying the stack by hand sees a wake-up that was missed caught by the poll
+  pollMs: 2000
+telemetry:
+  logFormat: json
+  otlpEndpoint: http://otel-collector:4318
+# The public catalogue (ADR-0070): what a device reaches through the edge (EDGE_PORT 8180); the probe port is the relay's own.
+catalog:
+  baseUrl: http://localhost:8180
+  apis:
+    - anchor: /relay/v1/messages
+      title: Relay, send a message
+      serviceDoc:
+        - { href: "https://github.com/vaam-apps/adam-beacon/blob/main/crates/adam-beacon/README.md", type: text/html }
+      status:
+        - { href: "http://localhost:8502/healthz" }
+    - anchor: /relay/v1/connect
+      title: Relay, a device's WebSocket
+      serviceDoc:
+        - { href: "https://github.com/vaam-apps/adam-beacon/blob/main/crates/adam-beacon/README.md", type: text/html }
+      status:
+        - { href: "http://localhost:8502/healthz" }

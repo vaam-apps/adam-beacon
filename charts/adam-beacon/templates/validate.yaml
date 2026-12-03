@@ -1,0 +1,58 @@
+{{- /*
+  The device port (8500) trusts the edge's identity headers (`x-edge-verified`, `x-edge-sub`, `x-edge-device`, `x-edge-kind`):
+  whoever reaches it can claim any device, read its inbox and acknowledge (delete) its messages. The relay checks no
+  signature itself (ADR-0068, ADR-0073 decision 3), so the NetworkPolicy is not optional (ADR-0026). The chart refuses to
+  render unless:
+    - networkpolicies.main is enabled and has ingress rules;
+    - every rule has a `from` that names pods (a non-empty podSelector, never a namespace alone, never an empty peer) and
+      lists its ports, so no rule admits every pod or every port;
+    - at least one rule admits the device port (by its name `device`, or 8500);
+  and it refuses any ingress or Gateway route: the relay is reached through the edge only (ADR-0071).
+*/ -}}
+{{- $policy := .Values.networkpolicies | default dict -}}
+{{- $main := get $policy "main" | default dict -}}
+{{- if not (get $main "enabled") -}}
+  {{- fail "adam-beacon requires networkpolicies.main.enabled=true: its device port trusts the edge's headers, so only the edge's pods may reach it (ADR-0026, ADR-0073)" -}}
+{{- end -}}
+{{- $rules := get $main "rules" | default dict -}}
+{{- if not (get $rules "ingress") -}}
+  {{- fail "networkpolicies.main.rules.ingress must name the callers; an empty list would admit every pod (ADR-0026)" -}}
+{{- end -}}
+{{- $device := false -}}
+{{- range $i, $rule := (get $rules "ingress") -}}
+  {{- $from := get $rule "from" -}}
+  {{- if not $from -}}
+    {{- fail (printf "networkpolicies.main.rules.ingress[%d] has no `from`: a rule with only ports (or nothing) admits every pod (ADR-0026)" $i) -}}
+  {{- end -}}
+  {{- range $j, $peer := $from -}}
+    {{- if not $peer -}}
+      {{- fail (printf "networkpolicies.main.rules.ingress[%d].from[%d] is empty: an empty peer admits every pod (ADR-0026)" $i $j) -}}
+    {{- end -}}
+    {{- $ps := get $peer "podSelector" | default dict -}}
+    {{- if not (or (get $ps "matchLabels") (get $ps "matchExpressions")) -}}
+      {{- fail (printf "networkpolicies.main.rules.ingress[%d].from[%d] names no pods: a peer must carry a non-empty podSelector (with a namespaceSelector for another namespace), never a namespace or an address range alone (ADR-0026)" $i $j) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $ports := get $rule "ports" -}}
+  {{- if not $ports -}}
+    {{- fail (printf "networkpolicies.main.rules.ingress[%d] lists no ports: it would admit its callers to every port, the device port included (ADR-0026)" $i) -}}
+  {{- end -}}
+  {{- range $ports -}}
+    {{- if or (eq (toString .port) "device") (eq (toString .port) "8500") -}}
+      {{- $device = true -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $device -}}
+  {{- fail "networkpolicies.main.rules.ingress admits nobody to the device port (`device`, 8500): name the edge's pods there, or the devices reach nothing (ADR-0073)" -}}
+{{- end -}}
+{{- $ingress := .Values.ingress | default dict -}}
+{{- range $name, $route := $ingress -}}
+  {{- /* bjw-s enables an ingress unless it says `enabled: false`, so absence is refused too. */ -}}
+  {{- if or (not (hasKey $route "enabled")) (get $route "enabled") -}}
+    {{- fail (printf "ingress.%s is not explicitly disabled: adam-beacon is reached through the edge only (ADR-0071)" $name) -}}
+  {{- end -}}
+{{- end -}}
+{{- if .Values.route -}}
+  {{- fail "route is set: adam-beacon is reached through the edge only (ADR-0071)" -}}
+{{- end -}}
