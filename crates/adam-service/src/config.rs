@@ -26,7 +26,7 @@ pub enum ConfigError {
 /// How a service authenticates callers.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AuthConfig {
-    /// Where the issuer publishes its signing keys (another-idp's `jwks_uri`).
+    /// Where the issuer publishes its signing keys (the identity provider's `jwks_uri`).
     pub jwks_url: String,
     /// The `iss` every accepted token must carry.
     pub issuer: String,

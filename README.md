@@ -2,9 +2,8 @@
 
 The relay of the Another and Adam services: durable messages between a person's own devices, and from backend services to
 them. Each device has an inbox, a Redis stream, that keeps its messages until the device acknowledges them, so a device that
-was offline gets what it missed when it reconnects. The payload is opaque bytes. It was moved from the private monorepo
-skyengpro/another-backend (commit 2b3586a), as decided in ADR-0081 of the maintainers' private repository
-skyengpro/another-context.
+was offline gets what it missed when it reconnects. The payload is opaque bytes. It was moved from the maintainers' monorepo
+(commit 2b3586a), by the owner's decision of 2026-12-03 (ADR-0081).
 
 | Path | What it is |
 |---|---|

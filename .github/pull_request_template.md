@@ -38,9 +38,9 @@ The intent of this PR is:
 
 See [how we work](https://github.com/vaam-apps/adam-beacon/blob/main/docs/how-we-work.md).
 
-- [ ] This PR follows the accepted ADRs it touches (they live in the private skyengpro/another-context): [ADR-NNNN, ...]
+- [ ] This PR follows the accepted ADRs it touches (the maintainers keep them privately): [ADR-NNNN or ADR-AB-NNNN, ...]
 - [ ] It changes a decision, so it adds an ADR that supersedes the old one: [ADR-NNNN]
-- [ ] It changes what the architecture (arc42 in the private skyengpro/another-context) describes, and updates that section: [section, paired PR]
+- [ ] It changes what the architecture (the maintainers' arc42) describes, and updates that section: [section, paired PR]
 - [ ] It changes a wire value (path, port, header, media type, CBOR layout, Redis key, config key, error code, metric name, vector), so it has an ADR, and each consumer's pin bump is linked: [ADR-AB-NNNN, PRs]
 - [ ] None of the above applies
 

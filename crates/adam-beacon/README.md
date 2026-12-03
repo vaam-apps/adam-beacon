@@ -3,16 +3,14 @@
 The relay of the Another and Adam services. The crate, the library and the binary are `adam-beacon`; on the wire and in telemetry it is still
 `another-relay` (the audience, the service name, the meter).
 
-The ADR links below go to the maintainers' private repository, skyengpro/another-context: they record the decisions and are not readable here.
-
 Carries messages between a person's own devices, and from named services to them
-([ADR-0073](https://github.com/skyengpro/another-context/blob/main/adr/another-backend/0073-another-relay-carries-durable-messages-between-a-persons-devices-over-redis-streams.md),
+(ADR-0073,
 Proposed). Each device has an inbox, a Redis stream, that keeps its messages until the device acknowledges them. A device
 that was offline gets what it missed when it reconnects. The payload is opaque bytes: the relay reads only the envelope it
 writes itself.
 
-Devices reach the relay only through the edge ([ADR-0068](https://github.com/skyengpro/another-context/blob/main/adr/another-backend/0068-the-edge-is-a-hyper-service-behind-envoy-that-decides-on-a-signature-and-keeps-its-state-in-redis.md)).
-The frames are [`adam-beacon-wire`](../adam-beacon-wire/README.md). The device SDK, `another-relay-client`, lives in the private
+Devices reach the relay only through the edge (ADR-0068).
+The frames are [`adam-beacon-wire`](../adam-beacon-wire/README.md). The device SDK, `another-relay-client`, lives in the maintainers'
 monorepo and depends on that crate by a pinned revision of this repository.
 
 ## Listeners
@@ -121,4 +119,4 @@ cargo test -p adam-beacon
 | `tests/internal.rs` | Only a listed service's stamp is admitted; any token is 401, a person's stamp 403; the message reaches the devices as from the service |
 | `tests/config.rs` | The chart's and the local stack's files load; each rule names its key; the catalogue's golden document; readiness fails while draining |
 
-The end-to-end probe, `another-relay-loadgen`, stays in the private monorepo beside the edge it signs through.
+The end-to-end probe, `another-relay-loadgen`, stays in the maintainers' monorepo beside the edge it signs through.

@@ -6,9 +6,9 @@ The relay server of the Another and Adam services (`adam-beacon`), its wire (`ad
 Before you change anything, read:
 
 1. [How we work](docs/how-we-work.md), the method every pull request follows.
-2. The ADRs, in the private repository skyengpro/another-context. This repository's own are in `adr/adam-beacon/`, cited in
-   code as `ADR-AB-NNNN`. The another-backend ADRs that still govern the relay are in `adr/another-backend/`, cited as
-   `ADR-NNNN`: ADR-0073 (what the relay does) and ADR-0068 (the edge in front of it). ADR-0081 is why this repository exists.
+2. The ADRs, which the maintainers keep. This repository's own are cited in code as `ADR-AB-NNNN`. The earlier ones that
+   still govern the relay are cited as `ADR-NNNN`: ADR-0073 (what the relay does) and ADR-0068 (the edge in front of it).
+   ADR-0081 is why this repository exists.
    An accepted ADR outranks a ticket, a pull request description or a comment.
 
 Rules:

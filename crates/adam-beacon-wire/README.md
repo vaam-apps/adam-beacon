@@ -1,9 +1,9 @@
 # adam-beacon-wire
 
 The wire of adam-beacon, the relay
-([ADR-0073](https://github.com/skyengpro/another-context/blob/main/adr/another-backend/0073-another-relay-carries-durable-messages-between-a-persons-devices-over-redis-streams.md)):
+(ADR-0073):
 the message envelope and the frames between a device and the relay, as compact CBOR. Pure: no I/O, no runtime. The relay
-([`adam-beacon`](../adam-beacon/README.md)) and its client, `another-relay-client` in the private monorepo, both use it: the
+([`adam-beacon`](../adam-beacon/README.md)) and its client, `another-relay-client` in the maintainers' monorepo, both use it: the
 client pins a revision of this repository. A wire change lands here first, then the client bumps its pin.
 
 ## Frames

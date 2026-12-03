@@ -105,7 +105,7 @@ pub const ALLOWED_FIELDS: &[&str] = &[
     // The model gateway's per-model limit window (`limits.windowSecs`): a configured number of seconds.
     "window_secs",
     "keys",
-    // A signing key's `kid` and the active one (another-idp, ADR-0059): public labels from the configuration file.
+    // A signing key's `kid` and the active one (the identity provider, ADR-0059): public labels from the configuration file.
     "kid",
     "active",
     // The name of the rule openbilling refused a call by (`unknown_currency`): a fixed word of `[a-z0-9_]`, at most 40
@@ -138,7 +138,7 @@ pub const ALLOWED_FIELDS: &[&str] = &[
     "legal_entity",
     "number",
     "order_id",
-    // An organisation invitation's CUID2 id (another-idp, ANR-1660): the row, never the token it
+    // An organisation invitation's CUID2 id (the identity provider, ANR-1660): the row, never the token it
     // mailed (only that token's SHA-256 is stored) and never the address it names.
     "invitation_id",
     // The ISO 4217 code of an account's currency (configuration, never a payer's).
@@ -156,7 +156,7 @@ pub const ALLOWED_FIELDS: &[&str] = &[
     "run_date",
     "mismatches",
     "unresolved",
-    // Device grant (another-idp). Each name says what it holds, because the list is checked by
+    // Device grant (the identity provider). Each name says what it holds, because the list is checked by
     // name across the workspace: a generic name would allow more than this use.
     "client_id",
     "codes_purged",
@@ -165,7 +165,7 @@ pub const ALLOWED_FIELDS: &[&str] = &[
     // A client's address, on a refusal for abuse only (a rate limit), where an operator needs it;
     // never on an ordinary request (ADR-0025).
     "refused_ip",
-    // another-idp opening new accounts in the ledger (S1-26): how many are still waiting, and how
+    // The identity provider opening new accounts in the ledger (S1-26): how many are still waiting, and how
     // many passes one has waited through.
     "accounts_waiting",
     "ledger_attempts",
@@ -179,7 +179,7 @@ pub const ALLOWED_FIELDS: &[&str] = &[
     "already_applied",
     "debited_micro",
     "applied_ids_forgotten",
-    // An invitation whose e-mail the mailer refused (another-idp's `inviteOrganisationMember`):
+    // An invitation whose e-mail the mailer refused (the identity provider's `inviteOrganisationMember`):
     // the `inv_…` row id only. The e-mail it was for and the token it carried are never logged,
     // which is why the name is not the generic `invitation`.
     "invitation_id",

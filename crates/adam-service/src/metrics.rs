@@ -179,7 +179,7 @@ pub fn record_rpc_request(operation: &str, status: u16) {
     );
 }
 
-/// A dependency did not answer (PostgreSQL, another-idp, OpenObserve, vpay), by the name the
+/// A dependency did not answer (PostgreSQL, the identity provider, OpenObserve, vpay), by the name the
 /// caller knows it under — a fixed word from its own code, never an error's text.
 pub fn record_dependency_failure(dependency: &str) {
     let Some(instruments) = INSTRUMENTS.get() else {

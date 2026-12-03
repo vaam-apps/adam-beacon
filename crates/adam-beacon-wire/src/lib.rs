@@ -263,7 +263,7 @@ pub fn valid_topic(topic: &str) -> bool {
 }
 
 /// Whether `name` may be a device id, a kind or a service name: 1 to [`MAX_NAME`] bytes of `A-Z a-z 0-9 _ . : @ -`, and
-/// not `-` (the identities the edge stamps and another-idp mints).
+/// not `-` (the identities the edge stamps and the identity provider mints).
 #[must_use]
 pub fn valid_name(name: &str) -> bool {
     !name.is_empty()

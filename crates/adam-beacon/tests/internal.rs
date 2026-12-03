@@ -108,7 +108,7 @@ async fn only_a_named_service_notifies_a_persons_devices() {
             .status(),
         401
     );
-    // even commerce's own token, signed by another-idp: no token is taken (the owner, 2026-12-03: "Drop tokens, trust CNI")
+    // even commerce's own token, signed by the identity provider: no token is taken (the owner, 2026-12-03: "Drop tokens, trust CNI")
     assert_eq!(
         notify(Some(issuer.token("svc:commerce")), body.clone())
             .await

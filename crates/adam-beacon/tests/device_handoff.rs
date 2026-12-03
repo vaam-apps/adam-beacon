@@ -1,12 +1,12 @@
 //! The relay behind the edge's hand-off, driven over the wire with no edge and no device SDK. This replaces the chain test of
-//! another-backend (`edge_handoff.rs`: the SDK, the real edge and the relay in one process), which needs both private crates:
+//! the monorepo (`edge_handoff.rs`: the SDK, the real edge and the relay in one process), which needs both private crates:
 //! here a test client stamps the `x-edge-*` headers itself and speaks the frames of `adam-beacon-wire` over
 //! `tokio-tungstenite` and `reqwest`. Device B is offline when A sends; it gets the message when it reconnects, and live while
 //! it is connected. A request the edge did not stamp reaches nothing. A newer connection of a device replaces the older one.
 //! The relay can be served under a base path.
 //!
 //! What the chain test also checked is the edge's and the SDK's own: the ticket, the signed messages, an unknown key refused
-//! with 401 by the edge, and the ticket's lifetime against a fast client clock. That stays in another-backend.
+//! with 401 by the edge, and the ticket's lifetime against a fast client clock. That stays in the monorepo.
 
 use std::sync::Arc;
 use std::time::Duration;
