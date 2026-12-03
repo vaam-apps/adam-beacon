@@ -1,0 +1,17 @@
+[package]
+name = "adam-beacon-wire"
+description = "The wire of adam-beacon, the relay (ADR-0073): the message envelope and the frames between a device and the relay, as compact CBOR. Pure: no I/O, no runtime."
+version = "0.2.2"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+ciborium.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

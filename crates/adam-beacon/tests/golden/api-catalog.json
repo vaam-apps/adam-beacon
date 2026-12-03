@@ -1,0 +1,45 @@
+{
+  "linkset": [
+    {
+      "anchor": "http://localhost:8180/.well-known/api-catalog",
+      "item": [
+        {
+          "href": "http://localhost:8180/relay/v1/messages",
+          "title": "Relay, send a message"
+        },
+        {
+          "href": "http://localhost:8180/relay/v1/connect",
+          "title": "Relay, a device's WebSocket"
+        }
+      ]
+    },
+    {
+      "anchor": "http://localhost:8180/relay/v1/messages",
+      "service-doc": [
+        {
+          "href": "https://github.com/vaam-apps/adam-beacon/blob/main/crates/adam-beacon/README.md",
+          "type": "text/html"
+        }
+      ],
+      "status": [
+        {
+          "href": "http://localhost:8502/healthz"
+        }
+      ]
+    },
+    {
+      "anchor": "http://localhost:8180/relay/v1/connect",
+      "service-doc": [
+        {
+          "href": "https://github.com/vaam-apps/adam-beacon/blob/main/crates/adam-beacon/README.md",
+          "type": "text/html"
+        }
+      ],
+      "status": [
+        {
+          "href": "http://localhost:8502/healthz"
+        }
+      ]
+    }
+  ]
+}

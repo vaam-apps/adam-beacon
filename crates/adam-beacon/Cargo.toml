@@ -1,0 +1,50 @@
+[package]
+name = "adam-beacon"
+description = "Another's relay (ADR-0073): durable messages between a person's own devices, and from the backend's services to them, kept in Redis Streams until each device acknowledges them. Behind the edge."
+version = "1.0.2"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "adam-beacon"
+path = "src/main.rs"
+
+[dependencies]
+# Config file loading, telemetry, graceful serve, the bearer-token check of the internal listener. No cratestack: the relay
+# speaks its own compact frames (ADR-0072), not procedures.
+adam-service = { workspace = true }
+adam-beacon-wire.workspace = true
+anyhow.workspace = true
+async-trait.workspace = true
+axum = { workspace = true, features = ["ws"] }
+base64.workspace = true
+bytes.workspace = true
+futures-util.workspace = true
+hex.workspace = true
+opentelemetry.workspace = true
+redis = { workspace = true, features = ["cluster-async"] }
+ring.workspace = true
+# reqwest (through adam-service) links aws-lc-rs and the workspace's rustls links ring, so the process chooses one.
+rustls = { workspace = true, features = ["aws_lc_rs"] }
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+# tests/api_catalog.rs: the golden-file helpers of `adam_service::catalog::testing`; tests/internal.rs: a token issuer.
+adam-service = { workspace = true, features = ["testing"] }
+jsonwebtoken = { workspace = true, features = ["rust_crypto"] }
+reqwest = { workspace = true, features = ["default-tls", "json"] }
+serde_yaml_ng.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+tokio-tungstenite = { workspace = true, features = ["connect"] }
+
+[lints]
+workspace = true

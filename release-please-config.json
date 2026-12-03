@@ -1,0 +1,56 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "include-component-in-tag": true,
+  "plugins": [
+    {
+      "type": "cargo-workspace",
+      "merge": false
+    }
+  ],
+  "changelog-sections": [
+    {
+      "type": "feat",
+      "section": "Features"
+    },
+    {
+      "type": "fix",
+      "section": "Bug Fixes"
+    },
+    {
+      "type": "perf",
+      "section": "Performance Improvements"
+    },
+    {
+      "type": "revert",
+      "section": "Reverts"
+    },
+    {
+      "type": "docs",
+      "section": "Documentation"
+    },
+    {
+      "type": "refactor",
+      "section": "Code Refactoring"
+    }
+  ],
+  "packages": {
+    "crates/adam-beacon": {
+      "release-type": "rust",
+      "component": "adam-beacon",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "/charts/adam-beacon/Chart.yaml"
+        },
+        {
+          "type": "generic",
+          "path": "/charts/adam-beacon/values.yaml"
+        }
+      ]
+    },
+    "crates/adam-beacon-wire": {
+      "release-type": "rust",
+      "component": "adam-beacon-wire"
+    }
+  }
+}

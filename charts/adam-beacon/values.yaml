@@ -1,0 +1,214 @@
+# No credential is in the chart. The Redis URL (it holds a password) is a Secret the deployment provides, mounted as a
+# file. The relay reads no environment variable (ADR-0053).
+
+global:
+  anotherRelay:
+    image:
+      # The tag: this component's release, which release-please writes with the chart's version, so a published chart pulls
+      # the image its release published (ADR-0047). Production pins a release (`X.Y.Z`) with its digest.
+      repository: "ghcr.io/vaam-apps/adam-beacon"
+      version: "1.0.2" # x-release-please-version
+      # The image's digest (`sha256:...`), set beside `version` so the pod runs exactly the signed image even if the tag
+      # moves. Empty here: release.yml pins it in the published chart only.
+      digest: "" # x-release-digest
+
+defaultPodOptions:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+    seccompProfile:
+      type: RuntimeDefault
+
+controllers:
+  main:
+    # Stateless: every replica serves any device, the inboxes are in Redis and a wake-up reaches the other replicas through
+    # Redis pub/sub (ADR-0073 decision 5).
+    type: deployment
+    replicas: 2
+    strategy: RollingUpdate
+    pod:
+      # on SIGTERM readiness fails and open connections close (1001); the listeners stop 5 s later
+      terminationGracePeriodSeconds: 30
+      # A changed `config` rolls the pods: the file is read once at start.
+      annotations:
+        checksum/config: '{{ tpl (toYaml .Values.config) . | sha256sum }}'
+    containers:
+      main:
+        image:
+          repository: "{{ .Values.global.anotherRelay.image.repository }}"
+          tag: "{{ .Values.global.anotherRelay.image.version }}"
+          digest: "{{ .Values.global.anotherRelay.image.digest }}"
+          pullPolicy: IfNotPresent
+        args: ["--config", "/etc/another/another-relay/config.yaml"]
+        ports:
+          # The edge's listener: the devices' WebSocket and sends, HTTP/1.1 (the edge's `websocket` upstream mode needs it).
+          - name: device
+            containerPort: 8500
+            protocol: TCP
+          # The services' listener: `POST /internal/v1/notify` with a service token. Open only when `config.internal` is set.
+          - name: internal
+            containerPort: 8501
+            protocol: TCP
+          # Plain HTTP for the kubelet: `/healthz`, `/readyz` (fails only while draining), and the catalogue.
+          - name: health
+            containerPort: 8502
+            protocol: TCP
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+        # An idle device connection costs about 16 KiB (measured: crates/adam-beacon/tests/relay.rs,
+        # `held_connections_memory`), so 256 MiB holds about 10,000 with room for the rest.
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              periodSeconds: 10
+              timeoutSeconds: 2
+              failureThreshold: 3
+              httpGet:
+                path: /healthz
+                port: health
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              periodSeconds: 5
+              timeoutSeconds: 2
+              failureThreshold: 3
+              httpGet:
+                path: /readyz
+                port: health
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              failureThreshold: 30
+              periodSeconds: 2
+              timeoutSeconds: 2
+              httpGet:
+                path: /healthz
+                port: health
+
+service:
+  main:
+    controller: main
+    ports:
+      device:
+        port: 8500
+        targetPort: device
+      internal:
+        port: 8501
+        targetPort: internal
+      health:
+        port: 8502
+        targetPort: health
+
+# The service's configuration file (ADR-0053), rendered into a ConfigMap (templates/config.yaml) and mounted at
+# /etc/another/another-relay/config.yaml. A deployment overrides keys of it. Check a file the way the service does:
+# `adam-beacon --config FILE --check`. The values below only make the chart render; a deployment sets them.
+config:
+  listen:
+    # The path the device and internal routes are served under (default `/`): one public host, a path per service
+    # (the owner's decision of 2026-12-03). The probes and `/.well-known/api-catalog` stay at the root.
+    basePath: /
+  redis:
+    url: { file: /etc/another-relay/redis/url }
+    # `single`, or `cluster` (the URL a seed node). A `rediss://` URL under a private CA also sets `caFile`.
+    mode: single
+    keyPrefix: "relay:"
+  # The services that may notify a person's devices (ADR-0026). Absent: the internal listener is not opened.
+  # internal:
+  #   callers: [svc:notifier]
+  limits:
+    maxPayloadBytes: 16384
+    inboxMaxLen: 200
+    maxFanout: 16
+    sendsPerMinute: 120
+    # One service's sends a minute, over every account: generous, so a service in a loop cannot fill the Redis.
+    serviceSendsPerMinute: 6000
+  telemetry:
+    logFormat: json
+  # What `/.well-known/api-catalog` publishes (ADR-0070). `baseUrl` is the PUBLIC origin the
+  # devices reach through the edge; a deployment sets it and the documentation link. Only what a caller reaches is listed:
+  # never the internal listener.
+  catalog:
+    baseUrl: "http://localhost:8180"
+    apis:
+      - anchor: /relay/v1/messages
+        title: Relay, send a message
+        serviceDoc:
+          - { href: "https://github.com/vaam-apps/adam-beacon/blob/main/crates/adam-beacon/README.md", type: text/html }
+        status:
+          - { href: "http://localhost:8502/healthz" }
+      - anchor: /relay/v1/connect
+        title: Relay, a device's WebSocket
+        serviceDoc:
+          - { href: "https://github.com/vaam-apps/adam-beacon/blob/main/crates/adam-beacon/README.md", type: text/html }
+        status:
+          - { href: "http://localhost:8502/healthz" }
+
+persistence:
+  config:
+    type: configMap
+    name: '{{ .Release.Name }}-config'
+    advancedMounts:
+      main:
+        main:
+          - path: /etc/another/another-relay/config.yaml
+            subPath: config.yaml
+            readOnly: true
+  # The Secret with the Redis URL (key `url`), provisioned outside this chart.
+  redis:
+    type: secret
+    name: another-relay-redis
+    globalMounts:
+      - path: /etc/another-relay/redis
+        readOnly: true
+
+ingress:
+  main:
+    enabled: false
+
+# Who may reach each port (ADR-0026). Not optional: templates/validate.yaml refuses to render without it. The device port
+# (`device`, 8500) trusts the edge's identity headers, so only the edge's pods may reach it; the default below admits pods
+# labelled as the edge's in this release's namespace. A deployment where the edge runs elsewhere adds a namespaceSelector
+# beside the podSelector of the same peer, and a rule for the internal port (`internal`, 8501) that names each service of
+# `config.internal.callers` by its pods. Ports are named, never numbered (ANR-1580). The kubelet's probes (`health`) come
+# from the node, which Cilium admits. An example for the cluster:
+#
+#   networkpolicies:
+#     main:
+#       rules:
+#         ingress:
+#           - from:
+#               - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: another-edge}}
+#                 podSelector: {matchLabels: {app.kubernetes.io/name: another-edge}}
+#             ports: [{port: device, protocol: TCP}]
+#           - from:
+#               - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: notifier}}
+#                 podSelector: {matchLabels: {app.kubernetes.io/name: notifier}}
+#             ports: [{port: internal, protocol: TCP}]
+networkpolicies:
+  main:
+    enabled: true
+    controller: main
+    policyTypes: [Ingress]
+    rules:
+      ingress:
+        - from:
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: another-edge
+          ports:
+            - {port: device, protocol: TCP}
