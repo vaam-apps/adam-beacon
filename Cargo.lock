@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "adam-beacon"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "adam-beacon-wire",
  "adam-service",
@@ -33,7 +33,7 @@ dependencies = [
 
 [[package]]
 name = "adam-beacon-wire"
-version = "0.2.2"
+version = "0.3.0"
 dependencies = [
  "ciborium",
  "thiserror",
