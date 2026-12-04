@@ -1,17 +1,32 @@
 name: release-please
-# Opens and updates the release pull request of each component, and tags the release when it merges:
-# `adam-beacon-vX.Y.Z`, `adam-beacon-wire-vX.Y.Z`. Nothing is published to crates.io (`publish = false`). The image of a
-# release is not built here: main's image is `ghcr.io/vaam-apps/adam-beacon:main` and `:sha-<short>` (ci.yml).
+# release-please opens and updates the release pull request of each component from the Conventional Commits on main, and tags
+# the release when it merges: `adam-beacon-vX.Y.Z`, `adam-beacon-wire-vX.Y.Z`. Nothing is published to crates.io
+# (`publish = false`). When it tags `adam-beacon-vX.Y.Z`, the `image` job below publishes, from the tagged commit:
+#
+#   ghcr.io/vaam-apps/adam-beacon:X.Y.Z and :X.Y    the release's image
+#
+# The image index is signed by digest with keyless cosign (this workflow's OIDC identity, recorded in the public Rekor log) and
+# has a build provenance attestation. A consumer verifies the digest it pins with
+#   cosign verify ghcr.io/vaam-apps/adam-beacon@DIGEST --certificate-identity-regexp '^https://github.com/vaam-apps/adam-beacon/' \
+#     --certificate-oidc-issuer https://token.actions.githubusercontent.com
+#
+# Never `latest`, and a published version is never overwritten: an existing X.Y.Z is signed again as it is, not rebuilt.
+# Main's own builds stay `:main` and `:sha-<short>` (ci.yml).
 on:
   push:
     branches: [main]
 
+# One run at a time; never cancel one half-way through tagging or publishing.
 concurrency:
   group: release-please
   cancel-in-progress: false
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   release-please:
@@ -22,8 +37,92 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
+    outputs:
+      release_created: ${{ steps.release.outputs['crates/adam-beacon--release_created'] }}
+      version: ${{ steps.release.outputs['crates/adam-beacon--version'] }}
+      tag_name: ${{ steps.release.outputs['crates/adam-beacon--tag_name'] }}
     steps:
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  image:
+    name: release image
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    # `id-token` is the keyless signature's identity; `attestations` is the provenance. Only this job holds them.
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.release-please.outputs.version }}
+      IMAGE: ghcr.io/vaam-apps/adam-beacon
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: version
+        name: The tag is the version in Cargo.toml and in the chart
+        run: |
+          set -euo pipefail
+          case "${VERSION}" in [0-9]*.[0-9]*.[0-9]*) ;; *) echo "::error::not a release version: ${VERSION}"; exit 1 ;; esac
+          minor="${VERSION%.*}"
+          crate="$(sed -nE '0,/^version = "(.*)"/s//\1/p' crates/adam-beacon/Cargo.toml)"
+          [ "${crate}" = "${VERSION}" ] || { echo "::error::crates/adam-beacon is ${crate}, the tag is ${VERSION}"; exit 1; }
+          grep -qx "version: ${VERSION} # x-release-please-version" charts/adam-beacon/Chart.yaml \
+            || { echo "::error::charts/adam-beacon/Chart.yaml is not at ${VERSION}"; exit 1; }
+          {
+            echo "minor=${minor}"
+            echo "sha=$(git rev-parse HEAD)"
+          } >> "$GITHUB_OUTPUT"
+          # An image already published under this version is reused, never rebuilt or overwritten.
+          if digest="$(docker buildx imagetools inspect "${IMAGE}:${VERSION}" --format '{{json .Manifest.Digest}}' 2>/dev/null)"; then
+            echo "published=${digest//\"/}" >> "$GITHUB_OUTPUT"
+          fi
+      - id: build
+        if: steps.version.outputs.published == ''
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ env.VERSION }}
+            ${{ env.IMAGE }}:${{ steps.version.outputs.minor }}
+          build-args: |
+            GIT_SHA=${{ steps.version.outputs.sha }}
+            IMAGE_BUILD_SHA=${{ steps.version.outputs.sha }}
+            IMAGE_TAG=${{ env.VERSION }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ steps.version.outputs.sha }}
+            org.opencontainers.image.version=${{ env.VERSION }}
+          cache-from: type=gha
+      - uses: sigstore/cosign-installer@cad07c2e89fa2edd6e2d7bab4c1aa38e53f76003 # v4.1.1
+      - name: Sign the image index by digest (keyless)
+        env:
+          DIGEST: ${{ steps.version.outputs.published || steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          case "${DIGEST}" in sha256:????????????????????????????????????????????????????????????????) ;; *) echo "::error::no image digest"; exit 1 ;; esac
+          cosign sign --yes "${IMAGE}@${DIGEST}"
+          echo "### ${IMAGE}:${VERSION}" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`${IMAGE}:${VERSION}@${DIGEST}\`, signed" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/attest-build-provenance@a2bbfa25375fe432b6a289bc6b6cd05ecd0c4c32 # v4.1.0
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.version.outputs.published || steps.build.outputs.digest }}
+          push-to-registry: true
