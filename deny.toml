@@ -19,7 +19,7 @@ allow = [
     "Zlib",
 ]
 
-# The workspace's own crates are `publish = false` with no `license` yet: the owner chooses one.
+# The workspace's own crates are `publish = false` and Apache-2.0 (LICENSE).
 # Their licence is not a dependency question.
 [licenses.private]
 ignore = true
