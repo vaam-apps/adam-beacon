@@ -130,7 +130,8 @@ jobs:
             echo "ghcr.io/vaam-apps/adam-beacon:sha-${short}"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
-      # On a pull request the image is built and dropped; on main it is pushed as `main` and `sha-<short>`.
+      # On a pull request the image is built and dropped; on main it is pushed as `main` and `sha-<short>`. A release's
+      # `X.Y.Z` image is built by release-please.yml from its tag.
       - id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:

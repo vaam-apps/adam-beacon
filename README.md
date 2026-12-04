@@ -35,7 +35,8 @@ cargo run -p adam-beacon -- --config crates/adam-beacon/tests/fixtures/local-sta
 docker pull ghcr.io/vaam-apps/adam-beacon:main
 ```
 
-Main's images, `:main` and `:sha-<short>`, are signed with keyless cosign. Before you pin a digest, verify it:
+Each release publishes `ghcr.io/vaam-apps/adam-beacon:X.Y.Z` (and `:X.Y`); pin a release. Main's own builds are `:main` and
+`:sha-<short>`. Every image is signed with keyless cosign. Before you pin a digest, verify it:
 
 ```sh
 cosign verify ghcr.io/vaam-apps/adam-beacon@sha256:<digest> \
