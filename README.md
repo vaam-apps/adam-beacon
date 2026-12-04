@@ -45,4 +45,6 @@ just check
 
 It needs `redis-server` on your path (or `CI_SERVICES=docker`), `cargo-deny`, and `helm` for the chart.
 
-No licence is granted yet: the owner chooses one.
+## License
+
+Apache-2.0, see [LICENSE](LICENSE).
