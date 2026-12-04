@@ -35,6 +35,14 @@ cargo run -p adam-beacon -- --config crates/adam-beacon/tests/fixtures/local-sta
 docker pull ghcr.io/vaam-apps/adam-beacon:main
 ```
 
+Main's images, `:main` and `:sha-<short>`, are signed with keyless cosign. Before you pin a digest, verify it:
+
+```sh
+cosign verify ghcr.io/vaam-apps/adam-beacon@sha256:<digest> \
+  --certificate-identity-regexp '^https://github.com/vaam-apps/adam-beacon/' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
 The configuration is one YAML file; its keys are in [the crate's README](crates/adam-beacon/README.md#configuration).
 
 ## Check a change
