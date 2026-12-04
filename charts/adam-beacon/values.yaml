@@ -7,7 +7,7 @@ global:
       # The tag: this component's release, which release-please writes with the chart's version, so a published chart pulls
       # the image its release published (ADR-0047). Production pins a release (`X.Y.Z`) with its digest.
       repository: "ghcr.io/vaam-apps/adam-beacon"
-      version: "1.1.0" # x-release-please-version
+      version: "1.1.1" # x-release-please-version
       # The image's digest (`sha256:...`), set beside `version` so the pod runs exactly the signed image even if the tag
       # moves. Empty here: release.yml pins it in the published chart only.
       digest: "" # x-release-digest

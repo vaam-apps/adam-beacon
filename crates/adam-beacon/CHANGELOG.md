@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/vaam-apps/adam-beacon/compare/adam-beacon-v1.1.0...adam-beacon-v1.1.1) (2026-12-04)
+
+
+### Documentation
+
+* **adam-beacon:** each release publishes a signed image ([#8](https://github.com/vaam-apps/adam-beacon/issues/8)) ([37a5ebc](https://github.com/vaam-apps/adam-beacon/commit/37a5ebce368e8b8c141389457e3385f3294bf197))
+
 ## [1.1.0](https://github.com/vaam-apps/adam-beacon/compare/adam-beacon-v1.0.2...adam-beacon-v1.1.0) (2026-12-03)
 
 

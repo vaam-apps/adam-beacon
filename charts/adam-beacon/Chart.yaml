@@ -4,8 +4,8 @@ description: >-
   adam-beacon (ADR-0073): durable messages between a person's own devices, and from the backend's
   services to them, kept in Redis Streams until each device acknowledges them; behind the edge
 type: application
-version: 1.1.0 # x-release-please-version
-appVersion: "1.1.0" # x-release-please-version
+version: 1.1.1 # x-release-please-version
+appVersion: "1.1.1" # x-release-please-version
 kubeVersion: '>=1.31.0-0'
 dependencies:
   - name: common
