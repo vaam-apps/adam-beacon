@@ -203,7 +203,7 @@ pub fn is_allowed_field(name: &str) -> bool {
 
 /// The crates whose spans and events are this workspace's own: their fields are on
 /// [`ALLOWED_FIELDS`].
-pub const OUR_TARGETS: [&str; 2] = ["adam_service", "adam_gateway"];
+pub const OUR_TARGETS: [&str; 2] = ["adam_service", "adam_beacon"];
 
 /// Libraries whose spans may be recorded, because their fields were read and are safe: cratestack
 /// names the route, the procedure and the operation, never an argument.
