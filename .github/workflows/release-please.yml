@@ -12,6 +12,10 @@ name: release-please
 #
 # Never `latest`, and a published version is never overwritten: an existing X.Y.Z is signed again as it is, not rebuilt.
 # Main's own builds stay `:main` and `:sha-<short>` (ci.yml).
+#
+# release-please counts a commit for `adam-beacon` only when it touches `crates/adam-beacon/`. A change that ships in the
+# image from elsewhere (crates/adam-service, the Dockerfile) cuts no release by itself: give a commit under
+# crates/adam-beacon the footer `Release-As: X.Y.Z`.
 on:
   push:
     branches: [main]

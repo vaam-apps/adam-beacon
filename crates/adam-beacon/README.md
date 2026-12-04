@@ -13,6 +13,12 @@ Devices reach the relay only through the edge (ADR-0068).
 The frames are [`adam-beacon-wire`](../adam-beacon-wire/README.md). The device SDK, `another-relay-client`, lives in the maintainers'
 monorepo and depends on that crate by a pinned revision of this repository.
 
+## Image
+
+Each release `adam-beacon-vX.Y.Z` publishes `ghcr.io/vaam-apps/adam-beacon:X.Y.Z` (and `:X.Y`), signed by digest with keyless
+cosign. Deploy a release, pinned by digest, and verify that digest first ([the repository's README](../../README.md#run-it)).
+The entrypoint is `adam-beacon`; it runs as user 65532.
+
 ## Listeners
 
 | Port | Who reaches it | Routes |
