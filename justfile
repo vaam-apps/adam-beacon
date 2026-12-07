@@ -24,3 +24,7 @@ chart:
 # Build the image on this machine.
 image:
     tools/ci/image.sh
+
+# Trivy on an image saved with `docker save`, or on a published reference: a fixable HIGH or CRITICAL finding fails.
+image-scan target:
+    tools/ci/image-scan.sh {{target}}
