@@ -35,7 +35,7 @@ axum = "0.8"
 base64 = "0.23"
 bytes = "1"
 ciborium = "0.2"
-cratestack-catalog = { version = "=0.21.1", default-features = false, features = ["axum"] }
+cratestack-catalog = { version = "=0.23.1", default-features = false, features = ["axum"] }
 futures-util = "0.3"
 hex = "0.4"
 http-body-util = "0.1"
