@@ -39,7 +39,7 @@ cratestack-catalog = { version = "=0.21.1", default-features = false, features =
 futures-util = "0.3"
 hex = "0.4"
 http-body-util = "0.1"
-jsonschema = { version = "0.63", default-features = false }
+jsonschema = { version = "0.64", default-features = false }
 jsonwebtoken = "12"
 opentelemetry = "0.33"
 opentelemetry-appender-tracing = "0.33"
