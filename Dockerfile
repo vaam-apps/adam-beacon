@@ -26,7 +26,7 @@ FROM --platform=$BUILDPLATFORM ${RUST_IMAGE} AS chef
 ARG RUST_VERSION
 ENV RUSTUP_TOOLCHAIN=${RUST_VERSION}
 
-# reqwest uses rustls (no OpenSSL to link), but rustls' default provider, aws-lc, compiles C
+# TLS is rustls on aws-lc-rs everywhere (no OpenSSL, no ring; deny.toml bans both): aws-lc-sys compiles C
 # and assembly, which needs a C toolchain and cmake. `git` is for any git dependency (none today; kept so a pinned one builds).
 # hadolint ignore=DL3018
 RUN --mount=type=cache,target=/var/cache/apk \
@@ -47,7 +47,7 @@ ARG CARGO_CHEF_VERSION=0.1.78
 #
 # The cross toolchain: zig (from PyPI's `ziglang`, pinned by version AND wheel hash, one hash per
 # build-host arch) and cargo-zigbuild, which wraps it as cargo's C compiler and linker. aws-lc-sys,
-# ring and psm compile C for the target, so a Rust-only cross target is not enough. Both musl
+# and psm compile C for the target, so a Rust-only cross target is not enough. Both musl
 # targets are installed, so the same layer serves either --platform.
 ARG CARGO_ZIGBUILD_VERSION=0.24.0
 ARG ZIGLANG_VERSION=0.17.0
@@ -93,7 +93,7 @@ FROM chef AS builder
 
 ARG TARGETARCH
 
-# SOURCE_DATE_EPOCH is declared before the dependency build: the `cc` crate (behind ring, aws-lc-sys and
+# SOURCE_DATE_EPOCH is declared before the dependency build: the `cc` crate (behind aws-lc-sys and
 # psm) reruns its build script when it changes, so setting it only for the last step would rebuild those
 # crates and everything above them, half the dependencies. CI passes none, so it stays empty and this layer
 # stays cached.

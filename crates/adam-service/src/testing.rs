@@ -11,13 +11,13 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
-use axum::{Json, Router, routing::get};
-use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
-use jsonwebtoken::{Algorithm, EncodingKey, Header};
-use ring::{
+use aws_lc_rs::{
     rand::SystemRandom,
     signature::{Ed25519KeyPair, KeyPair as _},
 };
+use axum::{Json, Router, routing::get};
+use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
+use jsonwebtoken::{Algorithm, EncodingKey, Header};
 use serde_json::{Value, json};
 use tokio::task::JoinHandle;
 
@@ -182,7 +182,7 @@ pub struct TestKey {
 impl TestKey {
     #[must_use]
     pub fn generate() -> Self {
-        use ring::rand::SecureRandom as _;
+        use aws_lc_rs::rand::SecureRandom as _;
         let mut seed = [0_u8; 32];
         SystemRandom::new()
             .fill(&mut seed)
