@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/vaam-apps/adam-beacon/compare/adam-beacon-v1.1.1...adam-beacon-v2.0.0) (2026-12-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* **tls:** TLS on aws-lc-rs with hybrid X25519MLKEM768, ring banned ([#20](https://github.com/vaam-apps/adam-beacon/issues/20))
+
+### Features
+
+* **tls:** TLS on aws-lc-rs with hybrid X25519MLKEM768, ring banned ([#20](https://github.com/vaam-apps/adam-beacon/issues/20)) ([8198602](https://github.com/vaam-apps/adam-beacon/commit/8198602ce408fbd6b4ceb0bda713298e5fc611b1))
+
 ## [1.1.1](https://github.com/vaam-apps/adam-beacon/compare/adam-beacon-v1.1.0...adam-beacon-v1.1.1) (2026-12-04)
 
 
