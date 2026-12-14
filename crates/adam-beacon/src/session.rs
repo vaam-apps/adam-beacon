@@ -66,10 +66,10 @@ async fn close(tx: &mut Tx, code: u16, reason: &'static str) {
 
 /// A fresh connection id: 16 random bytes, in hex.
 fn connection_id() -> String {
-    use ring::rand::SecureRandom as _;
+    use aws_lc_rs::rand::SecureRandom as _;
     let mut id = [0u8; 16];
     // the system's randomness never fails in practice; a zero id would only make a takeover close a sibling it should not
-    let _ = ring::rand::SystemRandom::new().fill(&mut id);
+    let _ = aws_lc_rs::rand::SystemRandom::new().fill(&mut id);
     hex::encode(id)
 }
 

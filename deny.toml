@@ -29,6 +29,14 @@ ignore = []
 
 [bans]
 multiple-versions = "warn"
+# One TLS and crypto provider, aws-lc-rs (ADR-AB, draft): `ring` would put a second one in the tree and a path without the
+# hybrid X25519MLKEM768 group. OpenSSL and the platform stacks are out for the same reason. Nothing removes these bans.
+deny = [
+    { crate = "ring", reason = "TLS and signatures run on aws-lc-rs only" },
+    { crate = "openssl", reason = "TLS is rustls on aws-lc-rs" },
+    { crate = "openssl-sys", reason = "TLS is rustls on aws-lc-rs" },
+    { crate = "native-tls", reason = "TLS is rustls on aws-lc-rs" },
+]
 
 [sources]
 unknown-registry = "deny"

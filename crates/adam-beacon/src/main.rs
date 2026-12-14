@@ -111,8 +111,15 @@ async fn main() -> std::process::ExitCode {
             return std::process::ExitCode::from(2);
         }
     };
-    // the dependency tree enables both ring and aws-lc-rs, so rustls will not pick one by itself (as the edge)
-    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+    // One TLS provider for the process, aws-lc-rs, installed before anything dials: its default groups put the hybrid
+    // X25519MLKEM768 first (tests/pq_tls.rs). A provider that is already installed is a bug, so this stops.
+    if rustls::crypto::aws_lc_rs::default_provider()
+        .install_default()
+        .is_err()
+    {
+        eprintln!("{SERVICE}: a TLS provider was installed before start");
+        return std::process::ExitCode::from(2);
+    }
     let config = settings_or_exit::<FileConfig, Config>(SERVICE, &invocation, Config::from_file);
     let _guard = config.telemetry.init(SERVICE);
     match run(config).await {

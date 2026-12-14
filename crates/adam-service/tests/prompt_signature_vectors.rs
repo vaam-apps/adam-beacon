@@ -8,9 +8,9 @@
 
 use std::{cell::Cell, fs, path::PathBuf};
 
+use aws_lc_rs::signature::{ECDSA_P256_SHA256_FIXED, ED25519, Ed25519KeyPair, UnparsedPublicKey};
 use base64::Engine;
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
-use ring::signature::{ECDSA_P256_SHA256_FIXED, ED25519, Ed25519KeyPair, UnparsedPublicKey};
 use rustls_pki_types::{CertificateDer, UnixTime};
 use serde_json::{Map, Value};
 use webpki::{
@@ -97,7 +97,7 @@ fn b64u(data: &[u8]) -> String {
 }
 
 fn sha256_b64u(data: &[u8]) -> String {
-    b64u(ring::digest::digest(&ring::digest::SHA256, data).as_ref())
+    b64u(aws_lc_rs::digest::digest(&aws_lc_rs::digest::SHA256, data).as_ref())
 }
 
 fn time(secs: u64) -> UnixTime {
@@ -413,7 +413,7 @@ fn leaf_key(der: &[u8]) -> Option<LeafKey> {
 }
 
 fn jws_verify(key: &LeafKey, alg: &str, input: &[u8], signature: &[u8]) -> Result<(), Reason> {
-    let algorithm: &dyn ring::signature::VerificationAlgorithm = match (alg, key.ed25519) {
+    let algorithm: &dyn aws_lc_rs::signature::VerificationAlgorithm = match (alg, key.ed25519) {
         ("EdDSA", true) => &ED25519,
         ("ES256", false) => &ECDSA_P256_SHA256_FIXED,
         _ => return Err("malformed"),
@@ -499,7 +499,7 @@ fn certified(
     };
     let leaf = EndEntityCert::try_from(leaf_der).map_err(|_| "bad_chain")?;
     let anchors = [webpki::anchor_from_trusted_cert(&trust.root).expect("the pinned root")];
-    let algs = [webpki::ring::ED25519];
+    let algs = [webpki::aws_lc_rs::ED25519];
     let at_times = [
         u64::try_from(ctx.now).map_err(|_| "malformed")?,
         u64::try_from(iat).map_err(|_| "malformed")?,
@@ -900,7 +900,7 @@ fn v1_every_registered_leaf_chains_through_its_pinned_intermediate_with_its_one_
         let cert = EndEntityCert::try_from(&leaf_der).unwrap();
         let outcome = cert
             .verify_for_usage(
-                &[webpki::ring::ED25519],
+                &[webpki::aws_lc_rs::ED25519],
                 &anchors,
                 &[intermediate],
                 time(now),
@@ -946,7 +946,7 @@ fn v1_every_registered_leaf_chains_through_its_pinned_intermediate_with_its_one_
         if name != "device-expired" {
             assert!(
                 cert.verify_for_usage(
-                    &[webpki::ring::ED25519],
+                    &[webpki::aws_lc_rs::ED25519],
                     &anchors,
                     &[CertificateDer::from(der_b64(
                         &v1["intermediates"][leaf["intermediate"].as_str().unwrap()]["der_b64"]
@@ -1031,7 +1031,7 @@ fn v3_hashes_p_and_the_attached_payloads_match() {
         Ed25519KeyPair::from_seed_unchecked(&hex_bytes(v3["key"]["seed_hex"].as_str().unwrap()))
             .unwrap();
     assert_eq!(
-        hex(ring::signature::KeyPair::public_key(&key).as_ref()),
+        hex(aws_lc_rs::signature::KeyPair::public_key(&key).as_ref()),
         v3["key"]["public_hex"].as_str().unwrap(),
         "RFC 8032 TEST 1"
     );

@@ -28,9 +28,8 @@ futures-util.workspace = true
 hex.workspace = true
 opentelemetry.workspace = true
 redis = { workspace = true, features = ["cluster-async"] }
-ring.workspace = true
-# reqwest (through adam-service) links aws-lc-rs and the workspace's rustls links ring, so the process chooses one.
-rustls = { workspace = true, features = ["aws_lc_rs"] }
+aws-lc-rs.workspace = true
+rustls.workspace = true
 schemars.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -42,6 +41,7 @@ tracing.workspace = true
 # tests/api_catalog.rs: the golden-file helpers of `adam_service::catalog::testing`; tests/internal.rs: a token issuer.
 adam-service = { workspace = true, features = ["testing"] }
 jsonwebtoken = { workspace = true, features = ["rust_crypto"] }
+rcgen.workspace = true
 reqwest = { workspace = true, features = ["default-tls", "json"] }
 serde_yaml_ng.workspace = true
 tokio = { workspace = true, features = ["test-util"] }

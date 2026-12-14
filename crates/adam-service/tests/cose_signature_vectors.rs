@@ -11,10 +11,10 @@
 
 use std::{cell::Cell, collections::HashMap, fs, path::PathBuf};
 
+use aws_lc_rs::digest::{SHA256, digest};
+use aws_lc_rs::signature::{ECDSA_P256_SHA256_FIXED, ED25519, UnparsedPublicKey};
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use ciborium::Value;
-use ring::digest::{SHA256, digest};
-use ring::signature::{ECDSA_P256_SHA256_FIXED, ED25519, UnparsedPublicKey};
 use rustls_pki_types::{CertificateDer, UnixTime};
 use serde_json::Value as J;
 use webpki::{
@@ -267,7 +267,7 @@ fn leaf_key(der: &[u8]) -> Option<Key> {
     })
 }
 fn raw_verify(key: &Key, msg: &[u8], sig: &[u8]) -> Result<(), Reason> {
-    let alg: &dyn ring::signature::VerificationAlgorithm = if key.ed25519 {
+    let alg: &dyn aws_lc_rs::signature::VerificationAlgorithm = if key.ed25519 {
         &ED25519
     } else {
         &ECDSA_P256_SHA256_FIXED
@@ -400,7 +400,7 @@ fn resolve(
     let leaf = EndEntityCert::try_from(&leaf_cert).map_err(|_| "bad_chain")?;
     let inter: CertificateDer<'static> = intermediate.clone().into();
     let anchors = [webpki::anchor_from_trusted_cert(&t.root).expect("root")];
-    let algs = [webpki::ring::ED25519];
+    let algs = [webpki::aws_lc_rs::ED25519];
     let validator = || OneUseLeaf {
         required: Box::leak(oid_content(EKU_CODE_SIGNING).into_boxed_slice()),
         leaf_checked: Cell::new(false),

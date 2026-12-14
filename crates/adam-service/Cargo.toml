@@ -13,13 +13,13 @@ description = "What the Another services share: env config, OpenTelemetry-aware 
 # nothing in a release build enables it.
 # jsonwebtoken 12 picks no crypto backend by itself and panics at the first token without one; the services that verify
 # tokens name one, and the tests of this crate name the same one here.
-testing = ["dep:ring", "dep:base64", "opentelemetry_sdk/testing", "jsonwebtoken/rust_crypto"]
+testing = ["dep:aws-lc-rs", "dep:base64", "opentelemetry_sdk/testing", "jsonwebtoken/rust_crypto"]
 
 [dependencies]
 anyhow.workspace = true
 axum.workspace = true
 base64 = { workspace = true, optional = true }
-ring = { workspace = true, optional = true }
+aws-lc-rs = { workspace = true, optional = true }
 cratestack-catalog.workspace = true
 jsonwebtoken.workspace = true
 jsonschema.workspace = true
@@ -73,11 +73,11 @@ prost.workspace = true
 # reads CBOR with ciborium (already in the lockfile) and checks chains and signatures with the same crates as the test below.
 ciborium.workspace = true
 # tests/prompt_signature_vectors.rs, ADR-0032's reference verifier: the X.509 chain and CRL through
-# webpki, the JWS signatures through ring. Both are already in the lockfile (rustls brings them).
+# webpki, the JWS signatures through aws-lc-rs. Both are already in the lockfile (rustls brings them).
 base64.workspace = true
-ring.workspace = true
+aws-lc-rs.workspace = true
 rustls-pki-types.workspace = true
-rustls-webpki = { workspace = true, features = ["std", "ring"] }
+rustls-webpki = { workspace = true, features = ["std"] }
 
 [lints]
 workspace = true
