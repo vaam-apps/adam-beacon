@@ -13,6 +13,9 @@ Devices reach the relay only through the edge (ADR-0068).
 The frames are [`adam-beacon-wire`](../adam-beacon-wire/README.md). The device SDK, `another-relay-client`, lives in the maintainers'
 monorepo and depends on that crate by a pinned revision of this repository.
 
+No push adapter exists yet: `NoPush` is wired, and nothing wakes an offline device through APNs, FCM or Web Push. A device
+reads its inbox when it reconnects (`src/ports.rs:239`).
+
 ## Image
 
 Each release `adam-beacon-vX.Y.Z` publishes `ghcr.io/vaam-apps/adam-beacon:X.Y.Z` (and `:X.Y`), signed by digest with keyless
