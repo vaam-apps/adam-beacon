@@ -17,6 +17,14 @@ was offline gets what it missed when it reconnects. The payload is opaque bytes.
 The relay trusts the identity headers (`x-edge-*`) of the edge in front of it and checks no signature itself. Only the edge's
 pods may reach its device port: the chart refuses to render without a network policy that says so.
 
+No push adapter exists yet. A device that is offline gets its messages when it reconnects and reads its inbox; the relay
+cannot wake it through APNs, FCM or Web Push. The port (`Push`) is there and `NoPush` is wired
+(`crates/adam-beacon/src/ports.rs:239`, `crates/adam-beacon/src/main.rs:46`).
+
+## Cryptography
+
+Which algorithms and providers the code uses: [post-quantum inventory](docs/post-quantum-inventory.md).
+
 ## Depend on the wire
 
 Pin a full revision of this repository:
