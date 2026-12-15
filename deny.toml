@@ -25,7 +25,12 @@ allow = [
 ignore = true
 
 [advisories]
-ignore = []
+ignore = [
+    # The archived C-to-Rust YAML translation (`unsafe-libyaml`), through `serde_yaml_ng` 0.10 in
+    # `adam-service`'s config loader. It parses the operator's deployment-controlled config file,
+    # never a client's input. Remove when the loader moves off it.
+    "RUSTSEC-2024-0449",
+]
 
 [bans]
 multiple-versions = "warn"
