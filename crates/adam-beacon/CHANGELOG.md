@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.1](https://github.com/vaam-apps/adam-beacon/compare/adam-beacon-v2.0.0...adam-beacon-v2.0.1) (2026-12-15)
+
+
+### Documentation
+
+* add a post-quantum inventory and say no push adapter exists yet ([#22](https://github.com/vaam-apps/adam-beacon/issues/22)) ([d23b99a](https://github.com/vaam-apps/adam-beacon/commit/d23b99a023f2948b6573ac0e4b7e1f7b0822f272))
+
 ## [2.0.0](https://github.com/vaam-apps/adam-beacon/compare/adam-beacon-v1.1.1...adam-beacon-v2.0.0) (2026-12-14)
 
 

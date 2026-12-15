@@ -1,4 +1,4 @@
 {
-  "crates/adam-beacon": "2.0.0",
+  "crates/adam-beacon": "2.0.1",
   "crates/adam-beacon-wire": "0.3.0"
 }
