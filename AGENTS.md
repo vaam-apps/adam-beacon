@@ -17,6 +17,7 @@ Rules:
   keys and hash tags, config keys, error codes, metric names, the bearer audience and the files in `docs/adr/vectors/`. The wire
   lands here first, then each consumer bumps its pin.
 - Load the `aa-ssdlc` skill before any change. Install it with `npx skills add vaam-apps/aa-ssdlc`.
+- Code follows the `aa-hexagonal` skill: one port per kind of work, a facade over its adapters, a testkit per port. Only the root calls builders. Load it before you add a port, an adapter or a root. A move into ports changes no wire value.
 - Run `just check` before pushing. CI calls `tools/ci/<job>.sh`; a new check goes into its script, never only into
   `.github/workflows/ci.yml`.
 - The pull request description is the change record: fill `.github/pull_request_template.md`.
