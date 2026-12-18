@@ -89,6 +89,7 @@ fn a_client_from_the_default_provider_negotiates_the_hybrid_group_with_a_server_
     let mut roots = RootCertStore::empty();
     roots.add(cert).expect("trust the test certificate");
     // `builder()` is what redis and reqwest call: it reads the process-wide provider.
+    #[allow(deprecated)] // the test is about this very call: rustls 0.23.49 deprecates it.
     let client = ClientConfig::builder()
         .with_root_certificates(roots)
         .with_no_client_auth();
